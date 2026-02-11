@@ -102,43 +102,36 @@
     document.getElementById("scoreForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
-      const data = {
-        player1: document.getElementById("p1").value.trim(),
-        player2: document.getElementById("p2").value.trim(),
-        player3: document.getElementById("p3").value.trim(),
-        player4: document.getElementById("p4").value.trim(),
-        score1: parseInt(document.getElementById("s1").value),
-        score2: parseInt(document.getElementById("s2").value)
-      };
-
-      // Simple validation
-      if (!data.player1 || !data.player2 || !data.player3 || !data.player4) {
-        alert("Please select all 4 players");
-        return;
-      }
-      if (isNaN(data.score1) || isNaN(data.score2)) {
-        alert("Scores must be numbers");
-        return;
-      }
-
       try {
+        // Build form-encoded string instead of JSON
+        const params = new URLSearchParams();
+        params.append('player1', document.getElementById("p1").value.trim());
+        params.append('player2', document.getElementById("p2").value.trim());
+        params.append('player3', document.getElementById("p3").value.trim());
+        params.append('player4', document.getElementById("p4").value.trim());
+        params.append('score1', document.getElementById("s1").value);
+        params.append('score2', document.getElementById("s2").value);
+
         const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
+            method: "POST",
+            headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: params.toString()   // or just params (URLSearchParams works directly)
         });
+
         const result = await res.json();
 
         if (result.success) {
-          alert("✅ Score saved!");
-          this.reset();
+            alert("✅ Score saved!");
+            this.reset();
         } else {
-          alert("Something went wrong");
+            alert("Something went wrong: " + (result.error || "Unknown"));
         }
-      } catch (err) {
+        } catch (err) {
         console.error(err);
-        alert("Network error – check your connection");
-      }
+        alert("Network error – check console or try again");
+        }
     });
 
     // Load players when page opens
